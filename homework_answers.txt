@@ -5,3 +5,48 @@ Q.1
 
 Q.2 
     postgres:5432
+
+Q.3 
+
+    SELECT COUNT(*) FROM public.green_taxi_trips_nov_2023 WHERE
+
+    lpep_pickup_datetime :: date >= date '2025-11-01' 
+
+    and lpep_pickup_datetime :: date < date '2025-12-01'
+
+    and trip_distance <= 1;
+
+    The query gave us the count of 8007
+
+Q. 4
+
+    SELECT MAX(trip_distance) as m, lpep_pickup_datetime  FROM 
+
+    (SELECT trip_distance, lpep_pickup_datetime FROM public.green_taxi_trips_nov_2023
+
+    WHERE trip_distance < 100) a GROUP BY a.lpep_pickup_datetime order by m DESC LIMIT 1;
+
+    The query gave us '2025-11-14'
+
+Q. 5
+
+    SELECT SUM (total_amount) as max_total_amount, "Zone" FROM 
+    (SELECT a.total_amount, a."PULocationID", b."LocationID" , b."Zone"  FROM  public.green_taxi_trips_nov_2023 a INNER JOIN 
+    public.taxi_zone b ON a."PULocationID" = b."LocationID" WHERE
+    lpep_pickup_datetime :: date = date '2025-11-18') 
+    GROUP BY "Zone" ORDER BY max_total_amount DESC LIMIT 1;
+
+    The query gave us East Harlem North 
+
+Q . 6
+
+    SELECT SUM(tip) as total_tip, drop_zone FROM 
+    (SELECT T1."DOLocationID" , T2."Zone" as drop_zone, T1."tip_amount" as tip FROM (SELECT  a."PULocationID", a."DOLocationID", b."LocationID" , b."Zone" ,a."tip_amount" FROM  public.green_taxi_trips_nov_2023 a INNER JOIN 
+    public.taxi_zone b ON a."PULocationID" = b."LocationID" WHERE
+    lpep_pickup_datetime :: date >= date '2025-11-01' and
+    lpep_pickup_datetime :: date < date '2025-12-01'
+    and "Zone" = 'East Harlem North') T1 INNER JOIN public.taxi_zone T2
+    ON T1."DOLocationID" = T2."LocationID") GROUP BY  drop_zone ORDER BY
+    total_tip DESC;
+
+    The query above gave us : Upper East Side North
